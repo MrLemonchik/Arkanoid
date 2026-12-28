@@ -1,0 +1,129 @@
+<Window x:Class="Arkanoid.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Arkanoid.Wpf"
+        Title="Arkanoid" Width="1000" Height="760" MinWidth="720" MinHeight="610"
+        WindowStartupLocation="CenterScreen" Background="#111722" Foreground="#F3F6FB"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True"
+        PreviewKeyDown="OnPreviewKeyDown" PreviewKeyUp="OnPreviewKeyUp"
+        Deactivated="OnDeactivated" Closing="OnClosing">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Muted" Color="#AEBBD0" />
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#263248" />
+            <Setter Property="Foreground" Value="#F3F6FB" />
+            <Setter Property="BorderBrush" Value="#526782" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="15,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" CornerRadius="7"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#DAE8FC" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.75" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#A8EFCC" />
+            <Setter Property="BorderBrush" Value="#A8EFCC" />
+            <Setter Property="Foreground" Value="#111E27" />
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        </Style>
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="26,19,26,17">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,16" LastChildFill="False">
+            <TextBlock Text="Arkanoid" FontSize="30" FontWeight="Bold"
+                       DockPanel.Dock="Left" VerticalAlignment="Center" />
+            <StackPanel x:Name="GameActions" DockPanel.Dock="Right" Orientation="Horizontal"
+                        VerticalAlignment="Center" Visibility="Collapsed">
+                <Button x:Name="PauseButton" Content="Пауза" Margin="0,0,8,0" Click="TogglePause" />
+                <Button Content="Сохранить и выйти" Click="ExitGame" />
+            </StackPanel>
+            <Border x:Name="StatsPanel" DockPanel.Dock="Right" Visibility="Collapsed"
+                    BorderBrush="#334057" BorderThickness="0,0,1,0" Margin="0,0,17,0" Padding="0,0,17,0">
+                <StackPanel Orientation="Horizontal">
+                    <StackPanel MinWidth="65" Margin="0,0,12,0">
+                        <TextBlock Text="Счёт" Style="{StaticResource StatLabel}" />
+                        <TextBlock x:Name="ScoreText" Style="{StaticResource StatValue}" />
+                    </StackPanel>
+                    <StackPanel MinWidth="65" Margin="0,0,12,0">
+                        <TextBlock Text="Блоки" Style="{StaticResource StatLabel}" />
+                        <TextBlock x:Name="BrickText" Style="{StaticResource StatValue}" />
+                    </StackPanel>
+                    <StackPanel MinWidth="45">
+                        <TextBlock Text="Мячи" Style="{StaticResource StatLabel}" />
+                        <TextBlock x:Name="BallText" Style="{StaticResource StatValue}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="#0A1220" BorderBrush="#3A4B64"
+                BorderThickness="1" CornerRadius="10" Padding="7">
+            <Grid>
+                <Viewbox>
+                    <local:GameBoard x:Name="Board" Width="800" Height="460" />
+                </Viewbox>
+                <Grid x:Name="Overlay" Background="#BA0A1220">
+                    <Border Background="#172336" BorderBrush="#425571" BorderThickness="1"
+                            CornerRadius="12" Width="380" Padding="26,22"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock x:Name="OverlayTitle" FontSize="27" FontWeight="Bold" />
+                            <TextBlock x:Name="OverlayText" Foreground="{StaticResource Muted}"
+                                       TextWrapping="Wrap" Margin="0,7,0,19" />
+                            <Button x:Name="NewGameButton" Content="Новая игра" Click="NewGame"
+                                    Style="{StaticResource PrimaryButton}" />
+                            <Button x:Name="ContinueButton" Content="Продолжить сохранение" Click="LoadGame"
+                                    Margin="0,8,0,0" />
+                            <Button x:Name="ResumeButton" Content="Продолжить игру" Click="TogglePause"
+                                    Style="{StaticResource PrimaryButton}" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="2" Margin="2,14,2,0" LastChildFill="False">
+            <TextBlock Foreground="{StaticResource Muted}" Text="← / → или A / D  ·  Движение" />
+            <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource Muted}"
+                       Text="Esc  ·  Пауза       Q  ·  Сохранить и выйти" />
+        </DockPanel>
+    </Grid>
+</Window>

@@ -5,15 +5,19 @@ namespace Arkanoid
 {
     public class Game
     {
+        public const int TickMilliseconds = 40;
+
         private readonly SaveManager saveManager;
         private readonly GameState state;
         private readonly Level level;
         private readonly CollisionHandler collisionHandler;
         private readonly InputHandler inputHandler;
         private readonly ConsoleRenderer renderer;
-        private readonly Random random;
 
         private bool exitRequested;
+        private bool useConsoleSound;
+
+        public GameState State => state;
 
 
         public Game(GameState? loadedState = null)
@@ -24,7 +28,6 @@ namespace Arkanoid
             collisionHandler = new CollisionHandler();
             inputHandler = new InputHandler();
             renderer = new ConsoleRenderer();
-            random = new Random();
             saveManager = new SaveManager();
 
             if (loadedState == null)
@@ -56,19 +59,25 @@ namespace Arkanoid
 
         public void Start()
         {
+            useConsoleSound = true;
             Console.CursorVisible = false;
 
-            while (state.Status == GameStatus.Running &&
-                   !exitRequested)
+            try
             {
-                ProcessInput();
-                Update();
-                renderer.Draw(state);
+                while (state.Status == GameStatus.Running && !exitRequested)
+                {
+                    ProcessInput();
+                    Update();
+                    renderer.Draw(state);
 
-                Thread.Sleep(40);
+                    Thread.Sleep(TickMilliseconds);
+                }
             }
-
-            Console.CursorVisible = true;
+            finally
+            {
+                useConsoleSound = false;
+                Console.CursorVisible = true;
+            }
 
             if (exitRequested)
             {
@@ -83,6 +92,19 @@ namespace Arkanoid
             {
                 Console.WriteLine("\nИГРА ОКОНЧЕНА! Все мячи потеряны.");
             }
+        }
+
+        public void Step(bool moveLeft, bool moveRight)
+        {
+            if (state.Status != GameStatus.Running)
+                return;
+
+            if (moveLeft && !moveRight)
+                state.Paddle.MoveLeft();
+            else if (moveRight && !moveLeft)
+                state.Paddle.MoveRight(state.FieldWidth);
+
+            Update();
         }
 
 
@@ -121,7 +143,8 @@ namespace Arkanoid
                     if (state.Paddle.Width > 24)
                         state.Paddle.Width = 24;
 
-                    Console.Beep(600, 100);
+                    if (useConsoleSound && OperatingSystem.IsWindows())
+                        Console.Beep(600, 100);
                     break;
 
                 case BonusType.ExpandBall:
@@ -130,7 +153,8 @@ namespace Arkanoid
                         ball.Size = 2;
                     }
 
-                    Console.Beep(800, 100);
+                    if (useConsoleSound && OperatingSystem.IsWindows())
+                        Console.Beep(800, 100);
                     break;
 
                 case BonusType.ExtraBalls:
@@ -148,7 +172,8 @@ namespace Arkanoid
                         -0.7
                     ));
 
-                    Console.Beep(1000, 100);
+                    if (useConsoleSound && OperatingSystem.IsWindows())
+                        Console.Beep(1000, 100);
                     break;
             }
         }
